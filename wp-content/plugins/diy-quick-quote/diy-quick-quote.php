@@ -96,9 +96,12 @@ function diy_qq_enrich_notification( $notification, $form, $entry ) {
 	$anchor_pos = strpos( $msg, '{How did you find us?:19}' );
 	if ( $anchor_pos !== false ) {
 		$tbody_pos = strpos( $msg, '</tbody>', $anchor_pos );
-		if ( $tbody_pos !== false ) {
-			$msg = substr( $msg, 0, $tbody_pos ) . $shipping_row . substr( $msg, $tbody_pos );
-		}
+	} else {
+		$section_pos = strpos( $msg, 'Delivery Details</p>' );
+		$tbody_pos   = $section_pos !== false ? strpos( $msg, '</tbody>', $section_pos ) : false;
+	}
+	if ( $tbody_pos !== false ) {
+		$msg = substr( $msg, 0, $tbody_pos ) . $shipping_row . substr( $msg, $tbody_pos );
 	}
 
 	$notification['message'] = $msg;
@@ -125,8 +128,14 @@ function diy_qq_shipping_cost_text( $entry ) {
 		return '$' . number_format( $price, 2 );
 	}
 
-	$manual = function_exists( 'get_field' ) ? get_field( 'delivery_manual_message', 'option' ) : '';
-	return $manual ?: 'To be quoted manually';
+	$manual = '';
+	if ( function_exists( 'get_field' ) ) {
+		$manual = (string) get_field( 'delivery_manual_message', 'option' );
+	}
+	if ( ! $manual ) {
+		$manual = (string) get_option( 'options_delivery_manual_message', '' );
+	}
+	return $manual ?: 'Everywhere else we will manually quote the transport.';
 }
 
 add_action( 'plugins_loaded', 'diy_qq_plugin_init' );
