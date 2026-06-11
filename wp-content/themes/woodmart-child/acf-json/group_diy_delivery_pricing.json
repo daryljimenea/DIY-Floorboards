@@ -1,0 +1,134 @@
+{
+    "key": "group_diy_delivery_pricing",
+    "title": "Delivery Pricing",
+    "fields": [
+        {
+            "key": "field_del_price_sydney",
+            "label": "Sydney",
+            "name": "delivery_price_sydney",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Delivery cost (AUD) for Sydney postcodes.",
+            "required": 1,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": 169,
+            "min": 0,
+            "step": 1,
+            "prepend": "$",
+            "append": "AUD",
+            "max": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_del_price_mel_bne_cbr",
+            "label": "Melbourne, Brisbane &amp; Canberra",
+            "name": "delivery_price_mel_bne_cbr",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Delivery cost (AUD) for Melbourne, Brisbane (lgaregion) and ACT postcodes.",
+            "required": 1,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": 199,
+            "min": 0,
+            "step": 1,
+            "prepend": "$",
+            "append": "AUD",
+            "max": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_del_price_wol_she",
+            "label": "Wollongong &amp; Shell Harbour",
+            "name": "delivery_price_wol_she",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Delivery cost (AUD) for Wollongong and Shellharbour postcodes.",
+            "required": 1,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": 249,
+            "min": 0,
+            "step": 1,
+            "prepend": "$",
+            "append": "AUD",
+            "max": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_del_price_new_cc",
+            "label": "Newcastle &amp; Central Coast",
+            "name": "delivery_price_new_cc",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Delivery cost (AUD) for Newcastle and Central Coast NSW postcodes.",
+            "required": 1,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": 269,
+            "min": 0,
+            "step": 1,
+            "prepend": "$",
+            "append": "AUD",
+            "max": "",
+            "placeholder": ""
+        },
+        {
+            "key": "field_del_manual_message",
+            "label": "Everywhere Else — Manual Quote Message",
+            "name": "delivery_manual_message",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Message shown for postcodes outside defined zones.",
+            "required": 0,
+            "conditional_logic": false,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "Everywhere else we will manually quote the transport.",
+            "rows": 3,
+            "new_lines": "",
+            "maxlength": "",
+            "placeholder": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "options_page",
+                "operator": "==",
+                "value": "delivery-pricing"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "left",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Controls delivery\/transport pricing per Australian postcode zone.",
+    "show_in_rest": 0,
+    "display_title": "",
+    "modified": 1780691838
+}

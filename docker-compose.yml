@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mysql:8.0
+    container_name: diyfloorboards2_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wordpress
+      MYSQL_PASSWORD: wordpress
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./db_import:/docker-entrypoint-initdb.d
+    ports:
+      - "3307:3306"
+
+  wordpress:
+    image: wordpress:php8.2-apache
+    container_name: diyfloorboards2_wp
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_TABLE_PREFIX: lzv_
+    volumes:
+      - ./wp-content:/var/www/html/wp-content
+      - ./php-custom.ini:/usr/local/etc/php/conf.d/custom.ini
+    ports:
+      - "8083:80"
+
+volumes:
+  db_data:

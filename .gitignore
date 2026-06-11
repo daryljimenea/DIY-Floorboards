@@ -1,0 +1,41 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# WordPress uploads and backups
+wp-content/uploads/
+wp-content/uploads-old/
+wp-content/updraft/
+wp-content/upgrade/
+wp-content/upgrade-temp-backup/
+wp-content/temp-write-test-*
+wp-content/webtoffee_export/
+
+# Third-party plugins (track only diy-quick-quote)
+wp-content/plugins/*
+!wp-content/plugins/diy-quick-quote/
+wp-content/plugins/index.php
+
+# Third-party themes (track only woodmart-child)
+wp-content/themes/*
+!wp-content/themes/woodmart-child/
+wp-content/themes/index.php
+
+# WordPress languages (auto-managed)
+wp-content/languages/
+
+# Large local-only folders
+zip/
+db_import/
+mintfloors/
+
+# Import images (too large; CSVs only)
+imports/images/
+imports/*/images/
+imports/*/selected/
+imports/**/*.jpg
+imports/**/*.jpeg
+imports/**/*.png
+imports/**/*.webp
+imports/**/*.tif
+imports/**/*.tiff
