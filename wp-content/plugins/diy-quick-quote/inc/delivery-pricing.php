@@ -1,8 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
-// ── 1. DB table ───────────────────────────────────────────────────────────────
-
 function diy_delivery_create_table() {
 	global $wpdb;
 	$table           = $wpdb->prefix . 'diy_postcodes';
@@ -22,8 +20,6 @@ function diy_delivery_create_table() {
 }
 
 add_action( 'admin_init', 'diy_delivery_create_table' );
-
-// ── 2. Postcode data import ───────────────────────────────────────────────────
 
 add_action( 'wp_ajax_diy_import_postcodes', 'diy_import_postcodes_ajax' );
 
@@ -62,7 +58,6 @@ function diy_import_postcodes_ajax() {
 	while ( ( $row = fgetcsv( $handle ) ) !== false ) {
 		$type = $row[ $col['type'] ] ?? '';
 
-		// Only "Delivery Area" rows are relevant for shipping
 		if ( $type !== 'Delivery Area' ) continue;
 
 		$wpdb->insert(
@@ -82,11 +77,6 @@ function diy_import_postcodes_ajax() {
 	wp_send_json_success( [ 'imported' => $count ] );
 }
 
-// ── 3. Zone lookup ────────────────────────────────────────────────────────────
-
-/**
- * Returns one of: 'sydney' | 'mel_bne_cbr' | 'wol_she' | 'new_cc' | 'manual'
- */
 function diy_get_delivery_zone( string $postcode ): string {
 	global $wpdb;
 	$table = $wpdb->prefix . 'diy_postcodes';
@@ -100,28 +90,15 @@ function diy_get_delivery_zone( string $postcode ): string {
 
 	if ( ! $row ) return 'manual';
 
-	// Sydney — sa4name contains "Sydney"
 	if ( stripos( $row->sa4name, 'Sydney' ) !== false ) return 'sydney';
-
-	// Canberra — ACT state
 	if ( $row->state === 'ACT' ) return 'mel_bne_cbr';
-
-	// Melbourne, Brisbane
 	if ( in_array( $row->lgaregion, [ 'Melbourne', 'Brisbane' ], true ) ) return 'mel_bne_cbr';
-
-	// Wollongong, Shellharbour
 	if ( in_array( $row->lgaregion, [ 'Wollongong', 'Shellharbour' ], true ) ) return 'wol_she';
-
-	// Newcastle, Central Coast
 	if ( in_array( $row->lgaregion, [ 'Newcastle', 'Central Coast (NSW)' ], true ) ) return 'new_cc';
 
 	return 'manual';
 }
 
-/**
- * Returns the delivery price (float) for a zone slug, or null for manual-quote zones.
- * Falls back to hardcoded defaults if ACF options haven't been saved yet.
- */
 function diy_price_for_zone( string $zone ): ?float {
 	$defaults = [
 		'sydney'      => 169,
@@ -143,12 +120,9 @@ function diy_price_for_zone( string $zone ): ?float {
 	return ( $price !== false && $price !== '' ) ? (float) $price : (float) $defaults[ $zone ];
 }
 
-// ── 5. Update shipping when admin clicks Recalculate ─────────────────────────
-
 add_action( 'woocommerce_order_before_calculate_totals', 'diy_recalculate_shipping_cost', 10, 2 );
 
 function diy_recalculate_shipping_cost( $and_taxes, $order ) {
-	// Only run during the admin order recalculate AJAX call
 	if ( ! ( defined( 'DOING_AJAX' ) && DOING_AJAX ) ) return;
 	if ( empty( $_POST['action'] ) || $_POST['action'] !== 'woocommerce_calc_line_taxes' ) return;
 	if ( ! current_user_can( 'edit_shop_orders' ) ) return;
@@ -159,7 +133,6 @@ function diy_recalculate_shipping_cost( $and_taxes, $order ) {
 	$zone  = diy_get_delivery_zone( trim( $postcode ) );
 	$price = diy_price_for_zone( $zone );
 
-	// Find an existing DIY delivery shipping item
 	$existing = null;
 	foreach ( $order->get_items( 'shipping' ) as $item ) {
 		if ( $item->get_method_id() === 'diy_delivery' ) {
@@ -169,7 +142,6 @@ function diy_recalculate_shipping_cost( $and_taxes, $order ) {
 	}
 
 	if ( $price === null ) {
-		// Manual-quote zone — leave existing shipping unchanged
 		return;
 	}
 
@@ -184,8 +156,6 @@ function diy_recalculate_shipping_cost( $and_taxes, $order ) {
 		$order->add_item( $shipping_item );
 	}
 }
-
-// ── 6. Postcode DB section inside Delivery Pricing page ──────────────────────
 
 add_action( 'admin_footer', 'diy_postcode_db_inject' );
 
@@ -260,8 +230,6 @@ function diy_postcode_db_inject() {
 	<?php
 }
 
-// ── 6. WooCommerce shipping method ────────────────────────────────────────────
-
 add_filter( 'woocommerce_shipping_methods', 'diy_register_shipping_method' );
 
 function diy_register_shipping_method( array $methods ): array {
@@ -312,7 +280,6 @@ function diy_load_shipping_method_class() {
 			$price = $this->price_for_zone( $zone );
 
 			if ( $price === null ) {
-				// Postcode is outside defined zones — offer manual quote
 				$this->add_rate( [
 					'id'    => $this->get_rate_id(),
 					'label' => __( "Transport quote required — we'll contact you with pricing after you place your order" ),

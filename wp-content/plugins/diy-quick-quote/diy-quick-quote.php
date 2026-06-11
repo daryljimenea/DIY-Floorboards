@@ -26,7 +26,7 @@ function diy_qq_run_migrations() {
 	global $wpdb;
 
 	$table = $wpdb->prefix . 'gf_form_meta';
-	if ( ! $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" ) ) return; // GF not installed
+	if ( ! $wpdb->get_var( "SHOW TABLES LIKE '{$table}'" ) ) return;
 
 	$row = $wpdb->get_row( "SELECT notifications FROM {$table} WHERE form_id = 1", ARRAY_A );
 	if ( ! $row || empty( $row['notifications'] ) ) return;
@@ -35,7 +35,6 @@ function diy_qq_run_migrations() {
 	if ( ! is_array( $data ) ) return;
 	$changed = false;
 
-	// Migration 1: old address fields (9,10,11) → field 20 sub-fields.
 	$old_tags = [ '{Delivery Address:10}', '{Delivery Suburb:9}', '{Delivery Post Code:11}' ];
 	foreach ( $data as &$n ) {
 		foreach ( $old_tags as $tag ) {
@@ -52,8 +51,6 @@ function diy_qq_run_migrations() {
 	}
 	unset( $n );
 
-	// Migration 3: remove plain-text price/shipping append added by the old migration 2.
-	// Check both actual newlines and literal \n sequences depending on how it was stored.
 	$old_appends = [
 		"\n\nProducts:\n{diy_cart_summary}\n\nShipping: {diy_shipping_summary}",
 		'\n\nProducts:\n{diy_cart_summary}\n\nShipping: {diy_shipping_summary}',
@@ -74,8 +71,6 @@ function diy_qq_run_migrations() {
 	}
 }
 
-// ── Enrich Quick Quote email: inject cart price table + shipping cost ─────────
-
 add_filter( 'gform_notification_1', 'diy_qq_enrich_notification', 20, 3 );
 
 function diy_qq_enrich_notification( $notification, $form, $entry ) {
@@ -83,7 +78,6 @@ function diy_qq_enrich_notification( $notification, $form, $entry ) {
 
 	$msg = $notification['message'];
 
-	// Strip old plain-text append from migration 2 (both actual-newline and literal-\n variants).
 	foreach ( [
 		"\n\nProducts:\n{diy_cart_summary}\n\nShipping: {diy_shipping_summary}",
 		'\n\nProducts:\n{diy_cart_summary}\n\nShipping: {diy_shipping_summary}',
@@ -91,7 +85,6 @@ function diy_qq_enrich_notification( $notification, $form, $entry ) {
 		$msg = str_replace( $stale, '', $msg );
 	}
 
-	// Inject a Shipping Cost row into the Delivery Details table, after "How did you find us?".
 	$shipping_value = diy_qq_shipping_cost_text( $entry );
 	$label_td       = 'font-family: Arial,Helvetica,sans-serif; font-size: 12px; color: #888; padding: 7px 0; width: 40%; vertical-align: top;';
 	$value_td       = 'font-family: Arial,Helvetica,sans-serif; font-size: 13px; color: #222; padding: 7px 0; font-weight: 600; vertical-align: top;';
@@ -100,7 +93,6 @@ function diy_qq_enrich_notification( $notification, $form, $entry ) {
 		'<td style="' . $value_td . '">' . esc_html( $shipping_value ) . '</td>' .
 		'</tr>';
 
-	// Find the "How did you find us?" anchor and insert the shipping row before the next </tbody>.
 	$anchor_pos = strpos( $msg, '{How did you find us?:19}' );
 	if ( $anchor_pos !== false ) {
 		$tbody_pos = strpos( $msg, '</tbody>', $anchor_pos );
@@ -133,7 +125,6 @@ function diy_qq_shipping_cost_text( $entry ) {
 		return '$' . number_format( $price, 2 );
 	}
 
-	// Manual zone — show ACF delivery message
 	$manual = function_exists( 'get_field' ) ? get_field( 'delivery_manual_message', 'option' ) : '';
 	return $manual ?: 'To be quoted manually';
 }

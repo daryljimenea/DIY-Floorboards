@@ -57,11 +57,6 @@ function diy_qq_payment_complete_status( $status, $order_id, $order ) {
 	return $status;
 }
 
-// ── Authenticate balance invoice payment link ─────────────────────────────────
-// WooCommerce blocks the order-pay page for guests whose session has expired.
-// When the URL carries a valid order key for an unpaid balance invoice, we set
-// the session and grant the capability before WooCommerce runs its auth checks.
-
 add_action( 'template_redirect', 'diy_qq_authenticate_balance_pay', 1 );
 
 function diy_qq_authenticate_balance_pay() {
@@ -78,7 +73,6 @@ function diy_qq_authenticate_balance_pay() {
 	$key = sanitize_text_field( wp_unslash( $_GET['key'] ) );
 	if ( ! hash_equals( $order->get_order_key(), $key ) ) return;
 
-	// Valid order key — authenticate the session so the payment form shows
 	if ( WC()->session && absint( WC()->session->get( 'order_awaiting_payment' ) ) !== $order_id ) {
 		WC()->session->set( 'order_awaiting_payment', $order_id );
 	}
@@ -105,8 +99,6 @@ function diy_qq_grant_balance_pay_cap( $allcaps, $caps, $args ) {
 
 	return $allcaps;
 }
-
-// ─────────────────────────────────────────────────────────────────────────────
 
 add_filter( 'woocommerce_valid_order_statuses_for_payment', 'diy_qq_valid_statuses_for_payment', 10, 2 );
 
@@ -654,7 +646,6 @@ function diy_qq_request_balance_ajax() {
 		$credit->set_tax_status( 'none' );
 		$order->add_item( $credit );
 
-		// Zero out shipping on the balance invoice — it was already paid in the deposit
 		$shipping_paid = (float) $order->get_meta( '_diy_shipping_total' ) ?: (float) $order->get_shipping_total();
 		if ( $shipping_paid > 0 ) {
 			$ship_credit = new WC_Order_Item_Fee();
@@ -1002,17 +993,15 @@ function diy_qq_order_items_save_lock() {
 			$('#diy-items-pending-notice').remove();
 		}
 
-		// Restore lock state on page load.
 		$(function(){
 			try {
 				if ( sessionStorage.getItem( STORAGE_KEY ) ) {
-					diyLocked = false; // allow diyLockActions to run
+					diyLocked = false;
 					diyLockActions();
 				}
 			} catch(e) {}
 		});
 
-		// Intercept WooCommerce order-item AJAX calls — works regardless of DOM structure.
 		$(document).on('ajaxComplete', function( event, jqxhr, settings ) {
 			var action = diyGetAction( settings.data );
 			if ( ! action ) return;
@@ -1023,11 +1012,9 @@ function diy_qq_order_items_save_lock() {
 			}
 		});
 
-		// WC events as additional fallback.
 		$(document.body).on('woocommerce_order_item_added', function(){ diyLockActions(); });
 		$(document.body).on('woocommerce_order_items_saved woocommerce_order_items_reload', function(){ diyUnlockActions(); });
 
-		// Quantity / price edits on existing items.
 		$(document.body).on('change', '#order_line_items .quantity, #order_line_items [name^="line_total"], #order_line_items [name^="line_subtotal"]', function(){
 			diyLockActions();
 		});

@@ -179,7 +179,6 @@ function diy_inject_cart_into_email( $notification, $form, $entry ) {
 			$product_text = isset( $parts[0] ) ? trim( $parts[0] ) : '';
 			$details_text = isset( $parts[1] ) ? trim( $parts[1] ) : '';
 
-			// Look up price via the SKU in brackets at the end of the product text.
 			$price_html = '';
 			if ( function_exists( 'wc_get_product_id_by_sku' ) && preg_match( '/\[([^\]]+)\]$/', $product_text, $sm ) ) {
 				$product_id = wc_get_product_id_by_sku( $sm[1] );
